@@ -1,0 +1,55 @@
+name: muat_pas
+description: "MuatPas — cek muatan truk sebelum berangkat, saran pembagian rit, dan surat jalan digital ber-QR."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management & navigasi (PRD bagian 9)
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+
+  # Auth & data
+  firebase_core: ^5.3.0
+  firebase_auth: ^7.2.0
+  cloud_firestore: ^7.3.0
+  google_sign_in: ^7.2.0
+
+  # QR (FR-06, FR-07)
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.5.1
+
+  # Tampilan & format Indonesia
+  # ^8.2.1: versi 9.x memakai paket material_ui, belum dipakai proyek ini.
+  google_fonts: ^8.2.1
+  intl: ^0.20.3
+  cupertino_icons: ^1.0.8
+
+  # Offline & penyimpanan lokal
+  connectivity_plus: ^7.3.2
+  shared_preferences: ^2.5.6
+
+  # Ekspor PDF (P1, FR-10)
+  pdf: ^3.13.1
+  printing: ^5.15.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Font dibundel agar tetap tampil saat offline (DESIGN_BRIEF bagian 6).
+  # google_fonts membaca file di folder ini sebelum mencoba mengunduh.
+  assets:
+    - assets/google_fonts/

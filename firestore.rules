@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMine(data) {
+      return signedIn() && data.ownerId == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /trucks/{truckId} {
+      allow read, delete: if isMine(resource.data);
+      allow create: if isMine(request.resource.data);
+      allow update: if isMine(resource.data) && isMine(request.resource.data);
+    }
+
+    match /trips/{tripId} {
+      allow read, delete: if isMine(resource.data);
+      allow create: if isMine(request.resource.data);
+      allow update: if isMine(resource.data) && isMine(request.resource.data);
+    }
+
+    match /deliveryNotes/{noteId} {
+      allow get: if signedIn();
+      allow list: if isMine(resource.data);
+      allow create: if isMine(request.resource.data)
+        && request.resource.data.checkResult in ['safe', 'nearLimit'];
+      allow update, delete: if false;
+    }
+
+    // Fase 2
+    match /loads/{loadId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.shipperId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.shipperId == request.auth.uid
+        && request.resource.data.shipperId == resource.data.shipperId;
+      allow delete: if signedIn()
+        && resource.data.shipperId == request.auth.uid;
+
+      match /interests/{driverId} {
+        allow create, update, delete: if signedIn() && request.auth.uid == driverId;
+        allow read: if signedIn() && (
+          request.auth.uid == driverId ||
+          get(/databases/$(database)/documents/loads/$(loadId)).data.shipperId == request.auth.uid
+        );
+      }
+    }
+  }
+}
